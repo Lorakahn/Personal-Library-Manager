@@ -1,6 +1,13 @@
 
 import os
 
+from library_app.book_operations import (
+    add_book,
+    view_books,
+    search_books,
+    delete_book
+)
+
 from library_app.file_handler import (
     load_library,
     save_library
@@ -10,7 +17,6 @@ from library_app.api_lookup import lookup_book
 
 
 DATA_FILE = os.path.join("data", "library.json")
-CSV_FILE = os.path.join("data", "library_export.csv")
 
 
 def main_menu():
@@ -19,25 +25,13 @@ def main_menu():
     print("2. View all books")
     print("3. Search books")
     print("4. Delete a book")
-    print("5. Export to CSV")
-    print("6. Import from CSV")
-    print("7. Search book using Open Library API")
-    print("8. Exit")
+    print("5. Search book using Open Library API")
+    print("6. Exit")
 
-    choice = input("Choose an option (1-8): ")
-
+    choice = input("Choose an option (1-6): ")
     return choice
 
 
-
-# if __name__ == "__main__":
-#     choice = main_menu()
-#     print("Your choice is:", choice)
-
-
-
-
-    
 def main():
     books = load_library(DATA_FILE)
 
@@ -45,33 +39,44 @@ def main():
         choice = main_menu()
 
         if choice == "1":
-            print("Add book")
+            old_length = len(books)
+            books = add_book(books)
+
+            if len(books) > old_length:
+                save_library(DATA_FILE, books)
 
         elif choice == "2":
-            print("View books")
+            view_books(books)
 
         elif choice == "3":
-            print("Search books")
+            search_books(books)
 
         elif choice == "4":
-            print("Delete book")
+            old_length = len(books)
+            delete_book(books)
+
+            if len(books) < old_length:
+                save_library(DATA_FILE, books)
 
         elif choice == "5":
-            print("Export CSV")
+            title = input("Enter book title: ").strip()
 
-        elif choice == "6":
-            print("Import CSV")
+            if not title:
+                print("Book title cannot be empty.")
+                continue
 
-        elif choice == "7":
-            title = input("Enter book title: ")
             book = lookup_book(title)
 
             if book is not None:
                 print("\nBook found:")
+
                 for key, value in book.items():
                     print(f"{key}: {value}")
 
-        elif choice == "8":
+            else:
+                print("No book information found.")
+
+        elif choice == "6":
             print("Goodbye!")
             break
 
