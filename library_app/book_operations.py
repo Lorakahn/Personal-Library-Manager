@@ -53,9 +53,9 @@ def write_book(book_id, book, headers=DEFAULT_HEADERS):
     print()
     print("-" * total_character)
 
-def view_books(view_books=[]):
+def view_books(books):
     try:
-        if len(view_books) > 0 :
+        if len(books) > 0:
             write_header()
             for bookid, book in enumerate(books, start=1):
                 write_book(bookid, book)
@@ -64,7 +64,7 @@ def view_books(view_books=[]):
     except Exception as e:
         print("An Error Occurred: ", e)
         return False
-
+    
 
 def add_book(books=None, file_handler=None):
     if books is None:
