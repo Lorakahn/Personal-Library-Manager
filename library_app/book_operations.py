@@ -65,7 +65,7 @@ def view_books(books):
         return False
     
 
-def add_book(books=None, file_handler=None):
+def add_book(books=None, file_handler=None, *, lookup=None):
     if books is None:
         books = []
 
@@ -82,14 +82,27 @@ def add_book(books=None, file_handler=None):
         print("Validation error: This book already exists in the current list.")
         return books
 
-    author = input("Enter the book's author: ").strip()
-    while True:
-        year_input = input("Enter the book's publish year: ").strip()
-        try:
-            publish_year = int(year_input)
-            break
-        except ValueError:
-            print("Please enter a valid whole number for the year.")
+    found_book = None
+    if lookup is not None:
+        use_lookup = input("Look up the author and year online? (y/N): ").strip().lower()
+        if use_lookup == "y":
+            found_book = lookup(title)
+            if found_book is None:
+                print("Enter the book details manually.")
+
+    if found_book is not None:
+        author = found_book["author"]
+        publish_year = found_book["year"]
+        print(f"Author: {author}, year: {publish_year}")
+    else:
+        author = input("Enter the book's author: ").strip()
+        while True:
+            year_input = input("Enter the book's publish year: ").strip()
+            try:
+                publish_year = int(year_input)
+                break
+            except ValueError:
+                print("Please enter a valid whole number for the year.")
 
     genre = input("Enter the book's genre: ").strip()
     book = {
