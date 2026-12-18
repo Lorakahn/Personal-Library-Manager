@@ -9,6 +9,8 @@ from library_app.book_operations import (
 )
 
 from library_app.file_handler import (
+    export_to_csv,
+    import_from_csv,
     load_library,
     save_library,
     export_to_csv,
