@@ -66,26 +66,61 @@ def view_books(view_books=[]):
         return False
 
 
-def add_book(books=[]):
-    try:
-        title = input("Enter the book's title: ")
-        author = input("Enter the book's author: ")
-        publish_year = input("Enter the book's publish year:")
-        genre = input("Enter the book's genre:")
+def add_book(books=None, file_handler=None):
+    if books is None:
+        books = []
 
-        book = dict()
-        book["title"]= title
-        book["author"]= author
-        book["year"]= publish_year
-        book["genre"]= genre
+    try:
+        title = input("Enter the book's title: ").strip()
+        if not title:
+            raise ValueError("Book title cannot be empty.")
+
+        normalized_title = title.lower()
+
+        # Check within the existing list of books (based on title)
+        if any(
+            str(item.get("title", "")).strip().lower() == normalized_title
+            for item in books
+        ):
+            raise ValueError("This book already exists in the current list.")
+
+        # 2) API check (if applicable)
+        if api_lookup.lookup_book(title) is not None:
+            raise ValueError("This book already exists in API records.")
+
+        author = input("Enter the book's author: ").strip()
+        normalized_author = author.lower()
+
+        # Optional: Make the check for identical title + identical author even stricter
+        if any(
+            str(item.get("title", "")).strip().lower() == normalized_title
+            and str(item.get("author", "")).strip().lower() == normalized_author
+            for item in books
+        ):
+            raise ValueError("This book by the same author already exists.")
+
+        publish_year = input("Enter the book's publish year: ").strip()
+        genre = input("Enter the book's genre: ").strip()
+
+        if publish_year:
+            publish_year = int(publish_year)
+
+        book = {
+            "title": title,
+            "author": author,
+            "year": publish_year,
+            "genre": genre,
+        }
         books.append(book)
-        # Hier called function for file writing
-        # New books list write file....
-        # file_hander.file_save(books)
+
+        if file_handler is not None:
+            file_handler.file_save(books)
+
         print("Book added successfully.")
         return books
-    except Exception as e:
-        print("An Error Occurred: ", e)
+
+    except ValueError as e:
+        print(f"Validation error: {e}")
         return books
 
 # if __name__ == "__main__" :
