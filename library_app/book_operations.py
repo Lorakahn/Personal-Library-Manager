@@ -85,11 +85,11 @@ def add_book(books=None, file_handler=None):
             raise ValueError("This book already exists in the current list.")
 
         # 2) API check (if applicable)
-        if api_lookup.lookup_book(title) is not None:
-            raise ValueError("This book already exists in API records.")
+        # if api_lookup.lookup_book(title) is not None:
+        #     raise ValueError("This book already exists in API records.")
 
-        author = input("Enter the book's author: ").strip()
-        normalized_author = author.lower()
+        # author = input("Enter the book's author: ").strip()
+        # normalized_author = author.lower()
 
         # Optional: Make the check for identical title + identical author even stricter
         if any(
